@@ -50,21 +50,22 @@
     }
 
     body {
-      background-color: #0F1115;
+      background-color: #050507;
       color: #E2E8F0;
       font-family: 'Inter', system-ui, sans-serif;
-      background-image:
-        radial-gradient(60% 45% at 50% -10%, rgba(23, 147, 214, 0.12) 0%, rgba(15, 17, 21, 0) 70%),
-        radial-gradient(35% 35% at 88% 12%, rgba(34, 197, 94, 0.05) 0%, rgba(15, 17, 21, 0) 70%);
-      background-attachment: fixed;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    /* Subtle hairline grid background */
-    .bg-grid-subtle {
-      background-size: 36px 36px;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+    /* Acid Squares Full-Screen Interactive Background Canvas */
+    #acidSquaresCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      opacity: 0.35;
+      display: block;
     }
 
     /* Custom sleek scrollbars */
@@ -145,9 +146,10 @@
 
     /* Print styling for Tab 2: Editable Brief */
     @media print {
+      #acidSquaresCanvas { display: none !important; }
       body { background: #ffffff !important; color: #0f172a !important; }
       header, .hero-toolbar, .left-pane, .right-tabs-bar, .no-print, footer, #toast { display: none !important; }
-      main { display: block !important; max-width: 100% !important; padding: 0 !important; }
+      main { display: block !important; max-width: 100% !important; padding: 0 !important; pointer-events: auto !important; }
       .right-pane { border: none !important; box-shadow: none !important; background: #ffffff !important; }
       #panel-brief { display: block !important; }
       #editableBriefBox { border: none !important; background: #ffffff !important; color: #0f172a !important; padding: 0 !important; }
@@ -155,10 +157,13 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-base bg-grid-subtle text-[#E2E8F0] selection:bg-cyanAccent/30 selection:text-white antialiased">
+<body class="min-h-screen flex flex-col bg-[#050507] text-[#E2E8F0] selection:bg-cyanAccent/30 selection:text-white antialiased">
+
+  <!-- 0. INTERACTIVE ACID SQUARES BACKGROUND LAYER (z-index: 0) -->
+  <canvas id="acidSquaresCanvas" aria-hidden="true"></canvas>
 
   <!-- 1. SLEEK STICKY HEADER -->
-  <header class="sticky top-0 z-40 border-b border-borderline bg-base/80 backdrop-blur-xl">
+  <header class="sticky top-0 z-40 border-b border-borderline bg-base/75 backdrop-blur-xl">
     <div class="max-w-[1480px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <!-- Brand Identity -->
       <div class="flex items-center gap-3 min-w-0">
@@ -199,20 +204,20 @@
   </header>
 
   <!-- 2. HERO TOOLBAR -->
-  <section class="hero-toolbar border-b border-borderline bg-panel/40">
+  <section class="hero-toolbar relative z-20 border-b border-borderline bg-panel/60 backdrop-blur-md">
     <div class="max-w-[1480px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- 3 One-Click Sample Buttons -->
       <div class="flex items-center flex-wrap gap-2">
-        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500 mr-1">Samples:</span>
-        <button id="btnSampleVague" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated hover:bg-[#232834] text-slate-200 border border-borderhi hover:border-slate-500 transition flex items-center gap-1.5">
+        <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400 mr-1">Samples:</span>
+        <button id="btnSampleVague" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated/90 hover:bg-[#232834] text-slate-200 border border-borderhi hover:border-slate-500 transition flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-semantic-unclear"></span>
           Vague Website
         </button>
-        <button id="btnSampleMessy" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated hover:bg-[#232834] text-slate-200 border border-borderhi hover:border-slate-500 transition flex items-center gap-1.5">
+        <button id="btnSampleMessy" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated/90 hover:bg-[#232834] text-slate-200 border border-borderhi hover:border-slate-500 transition flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-semantic-missing"></span>
           Messy App DM
         </button>
-        <button id="btnSampleStructured" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated hover:bg-[#232834] text-slate-200 border border-borderhi hover:border-slate-500 transition flex items-center gap-1.5">
+        <button id="btnSampleStructured" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-elevated/90 hover:bg-[#232834] text-slate-200 border border-borderhi hover:border-slate-500 transition flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-semantic-confirmed"></span>
           Structured Brief
         </button>
@@ -220,7 +225,7 @@
 
       <!-- Analyze & Clear Actions -->
       <div class="flex items-center gap-2">
-        <button id="btnClear" type="button" class="px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 border border-borderline hover:border-rose-500/30 transition">
+        <button id="btnClear" type="button" class="px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-rose-300 hover:bg-rose-500/10 border border-borderline hover:border-rose-500/30 transition">
           Clear / Reset
         </button>
         <button id="btnAnalyze" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-cyanAccent hover:bg-cyanAccent-hover active:scale-[0.98] text-white shadow-glow transition flex items-center gap-2">
@@ -233,13 +238,13 @@
     </div>
   </section>
 
-  <!-- 3. RESPONSIVE DUAL-PANE IDE-LIKE WORKSPACE -->
-  <main class="flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+  <!-- 3. RESPONSIVE DUAL-PANE IDE-LIKE WORKSPACE (pointer-events-none so empty gaps pass hover/click to AcidSquares) -->
+  <main class="relative z-10 pointer-events-none flex-1 max-w-[1480px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
     <!-- LEFT PANE: Source Message & Line-Numbered Evidence View -->
-    <section class="left-pane lg:col-span-5 flex flex-col rounded-2xl bg-panel border border-borderline shadow-panel overflow-hidden min-h-[480px] lg:min-h-[650px]">
+    <section class="left-pane pointer-events-auto lg:col-span-5 flex flex-col rounded-2xl bg-panel/85 backdrop-blur-md border border-borderhi/80 shadow-panel overflow-hidden min-h-[480px] lg:min-h-[650px]">
       <!-- Pane Header -->
-      <div class="px-4 py-3 border-b border-borderline bg-elevated/50 flex items-center justify-between gap-2">
+      <div class="px-4 py-3 border-b border-borderline bg-elevated/60 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="flex gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full bg-rose-500/70"></span>
@@ -250,7 +255,7 @@
         </div>
 
         <!-- Edit / Evidence Segmented Toggle -->
-        <div class="inline-flex p-0.5 rounded-lg bg-base border border-borderline">
+        <div class="inline-flex p-0.5 rounded-lg bg-base/80 border border-borderline">
           <button id="modeEditBtn" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-elevated text-white border border-borderhi transition">
             Edit
           </button>
@@ -263,37 +268,37 @@
       <!-- IDE Body -->
       <div class="flex-1 flex flex-col relative min-h-0">
         <!-- Edit Mode (Line numbers + Textarea) -->
-        <div id="editModeWrap" class="flex-1 flex min-h-0 overflow-hidden bg-base/60">
+        <div id="editModeWrap" class="flex-1 flex min-h-0 overflow-hidden bg-base/65">
           <div id="lineNumbers" class="py-4 px-2.5 text-right select-none font-mono text-xs leading-6 text-slate-600 border-r border-borderline bg-base/80 overflow-hidden shrink-0 min-w-[2.5rem]">1</div>
           <textarea
             id="sourceInput"
-            class="flex-1 w-full py-4 px-3.5 bg-transparent font-mono text-xs sm:text-[13px] leading-6 text-slate-100 placeholder-slate-600 focus:outline-none resize-none overflow-y-auto"
+            class="flex-1 w-full py-4 px-3.5 bg-transparent font-mono text-xs sm:text-[13px] leading-6 text-slate-100 placeholder-slate-500 focus:outline-none resize-none overflow-y-auto"
             placeholder="Paste a raw WhatsApp message, DM, or client email here...&#10;&#10;Tip: Click one of the sample buttons above for an instant demo."
             spellcheck="false"
           ></textarea>
         </div>
 
         <!-- Highlighted Evidence Mode (Line-by-line rendered spans) -->
-        <div id="evidenceModeWrap" class="hidden flex-1 overflow-y-auto bg-base/60 py-4 font-mono text-xs sm:text-[13px] leading-6">
+        <div id="evidenceModeWrap" class="hidden flex-1 overflow-y-auto bg-base/65 py-4 font-mono text-xs sm:text-[13px] leading-6">
           <div id="evidenceLines" class="min-w-0"></div>
         </div>
       </div>
 
       <!-- Pane Footer Legend -->
-      <div class="px-4 py-2.5 border-t border-borderline bg-elevated/30 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-mono">
+      <div class="px-4 py-2.5 border-t border-borderline bg-elevated/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 font-mono">
         <div class="flex items-center gap-3">
           <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-semantic-confirmed"></span> Confirmed</span>
           <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-semantic-unclear"></span> Unclear</span>
         </div>
-        <span id="charMeta" class="text-slate-500">0 lines • 0 chars</span>
+        <span id="charMeta" class="text-slate-400">0 lines • 0 chars</span>
       </div>
     </section>
 
     <!-- RIGHT PANE: Segmented Tabbed Audit Workspace -->
-    <section class="right-pane lg:col-span-7 flex flex-col rounded-2xl bg-panel border border-borderline shadow-panel overflow-hidden min-h-[480px] lg:min-h-[650px]">
+    <section class="right-pane pointer-events-auto lg:col-span-7 flex flex-col rounded-2xl bg-panel/85 backdrop-blur-md border border-borderhi/80 shadow-panel overflow-hidden min-h-[480px] lg:min-h-[650px]">
       <!-- Segmented Tabs Bar -->
-      <div class="right-tabs-bar px-4 py-2.5 border-b border-borderline bg-elevated/50 flex items-center justify-between flex-wrap gap-2">
-        <div class="inline-flex p-1 rounded-xl bg-base border border-borderline overflow-x-auto max-w-full" role="tablist">
+      <div class="right-tabs-bar px-4 py-2.5 border-b border-borderline bg-elevated/60 flex items-center justify-between flex-wrap gap-2">
+        <div class="inline-flex p-1 rounded-xl bg-base/80 border border-borderline overflow-x-auto max-w-full" role="tablist">
           <button type="button" data-tab="evidence" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-elevated text-white border border-borderhi transition whitespace-nowrap">
             1. Evidence Review
           </button>
@@ -305,7 +310,7 @@
           </button>
         </div>
 
-        <span id="privacyBadge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-500">
+        <span id="privacyBadge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
           <svg class="w-3.5 h-3.5 text-cyanAccent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -328,8 +333,8 @@
             </svg>
           </div>
           <h2 class="text-lg font-bold text-white tracking-tight mb-2">No Scope Audit Yet</h2>
-          <p class="text-sm text-slate-400 max-w-md leading-relaxed mb-6">
-            BriefReady acts as an <span class="text-slate-200 font-medium">Anti-Hallucination Scoping Firewall</span>. It separates confirmed facts from vague buzzwords and missing decisions—without silently inventing specs.
+          <p class="text-sm text-slate-300 max-w-md leading-relaxed mb-6">
+            BriefReady acts as an <span class="text-white font-medium">Anti-Hallucination Scoping Firewall</span>. It separates confirmed facts from vague buzzwords and missing decisions—without silently inventing specs.
           </p>
           <div class="flex flex-wrap items-center justify-center gap-2">
             <button type="button" onclick="loadSample('vague')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-cyanAccent hover:bg-cyanAccent-hover text-white shadow-glow transition">
@@ -345,21 +350,21 @@
         <div id="panel-evidence" class="tab-panel hidden space-y-5">
           <!-- KPI Counter Cards -->
           <div class="grid grid-cols-3 gap-3">
-            <div class="rounded-xl bg-elevated/70 border border-semantic-confirmed/25 p-3.5 flex flex-col gap-1">
+            <div class="rounded-xl bg-elevated/80 border border-semantic-confirmed/25 p-3.5 flex flex-col gap-1">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Confirmed</span>
                 <span class="w-2 h-2 rounded-full bg-semantic-confirmed"></span>
               </div>
               <span id="kpiConfirmed" class="text-2xl font-bold font-mono text-semantic-confirmed leading-none">0</span>
             </div>
-            <div class="rounded-xl bg-elevated/70 border border-semantic-unclear/25 p-3.5 flex flex-col gap-1">
+            <div class="rounded-xl bg-elevated/80 border border-semantic-unclear/25 p-3.5 flex flex-col gap-1">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Unclear</span>
                 <span class="w-2 h-2 rounded-full bg-semantic-unclear"></span>
               </div>
               <span id="kpiUnclear" class="text-2xl font-bold font-mono text-semantic-unclear leading-none">0</span>
             </div>
-            <div class="rounded-xl bg-elevated/70 border border-semantic-missing/25 p-3.5 flex flex-col gap-1">
+            <div class="rounded-xl bg-elevated/80 border border-semantic-missing/25 p-3.5 flex flex-col gap-1">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Missing</span>
                 <span class="w-2 h-2 rounded-full bg-semantic-missing"></span>
@@ -456,10 +461,10 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="border-t border-borderline bg-base/90 py-3 px-4">
-    <div class="max-w-[1480px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
+  <footer class="relative z-20 border-t border-borderline bg-base/80 backdrop-blur-md py-3 px-4">
+    <div class="max-w-[1480px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
       <span>BriefReady v2.0 • Deterministic Client-Side Engine</span>
-      <span>100% On-Device • Built by <span class="text-slate-300 font-semibold">APEX</span> (Rajveer Maurya)</span>
+      <span>100% On-Device • Built by <span class="text-slate-200 font-semibold">APEX</span> (Rajveer Maurya)</span>
     </div>
   </footer>
 
@@ -469,6 +474,175 @@
     <span id="toastMsg">Done!</span>
   </div>
 
+  <!-- ACID SQUARES VANILLA CANVAS ENGINE (Matches React Bits AcidSquares Config) -->
+  <script>
+    (function () {
+      const canvas = document.getElementById('acidSquaresCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const config = {
+        color: '#06b6d4',          // Cyan
+        accentColor: '#ff4fb8',    // Pink/Magenta
+        secondaryColor: '#3b6bff', // Electric Blue
+        rotationDeg: 35,
+        tilePx: 54,
+        gapRatio: 0.12,
+        roundness: 0.25,
+        speed: 0.6,
+        pulseSpeed: 0.45,
+        mouseRadius: 0.35,         // fraction of min(w, h)
+      };
+
+      let width = 0, height = 0, dpr = 1;
+      const mouse = { x: -9999, y: -9999, active: false };
+      const clicks = []; // { x, y, t }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const n = parseInt(clean, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      const c1 = hexToRgb(config.color);
+      const c2 = hexToRgb(config.accentColor);
+      const c3 = hexToRgb(config.secondaryColor);
+
+      function lerpColor(a, b, t) {
+        const r = Math.round(a[0] + (b[0] - a[0]) * t);
+        const g = Math.round(a[1] + (b[1] - a[1]) * t);
+        const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+        return `rgb(${r},${g},${bl})`;
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      });
+      window.addEventListener('mouseleave', () => { mouse.active = false; });
+
+      // pulseOnClick anywhere on empty background (canvas itself)
+      canvas.addEventListener('click', (e) => {
+        clicks.push({ x: e.clientX, y: e.clientY, t: performance.now() / 1000 });
+        if (clicks.length > 6) clicks.shift();
+      });
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      const rad = (config.rotationDeg * Math.PI) / 180;
+      const cosR = Math.cos(rad);
+      const sinR = Math.sin(rad);
+
+      function draw(nowMs) {
+        const t = nowMs / 1000;
+        ctx.clearRect(0, 0, width, height);
+
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const diag = Math.hypot(width, height);
+        const step = config.tilePx;
+        const count = Math.ceil(diag / step) + 2;
+        const mRadius = Math.min(width, height) * config.mouseRadius;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rad);
+
+        for (let gx = -count / 2; gx <= count / 2; gx++) {
+          for (let gy = -count / 2; gy <= count / 2; gy++) {
+            const lx = gx * step;
+            const ly = gy * step;
+
+            // World coordinates for mouse & click pulse distance
+            const wx = cx + lx * cosR - ly * sinR;
+            const wy = cy + lx * sinR + ly * cosR;
+
+            const distCenter = Math.hypot(lx, ly) / (diag * 0.5);
+            const wave = Math.sin(distCenter * 7.5 - t * config.pulseSpeed * 3.0) * 0.5 + 0.5;
+            const ripple = Math.sin(gx * 0.35 + gy * 0.25 - t * config.speed * 1.4) * 0.5 + 0.5;
+
+            let press = 0;
+            if (mouse.active) {
+              const dm = Math.hypot(wx - mouse.x, wy - mouse.y);
+              if (dm < mRadius) {
+                press = Math.pow(1 - dm / mRadius, 1.8);
+              }
+            }
+
+            let clickPulse = 0;
+            for (let i = clicks.length - 1; i >= 0; i--) {
+              const age = t - clicks[i].t;
+              if (age > 2.2) {
+                clicks.splice(i, 1);
+                continue;
+              }
+              const dc = Math.hypot(wx - clicks[i].x, wy - clicks[i].y);
+              const ringR = age * 460;
+              const diff = Math.abs(dc - ringR);
+              if (diff < 85) {
+                clickPulse += (1 - diff / 85) * (1 - age / 2.2);
+              }
+            }
+
+            const energy = Math.min(1, wave * 0.48 + ripple * 0.3 + press * 0.65 + clickPulse * 0.85);
+            const size = step * (1 - config.gapRatio) * (1 - press * 0.28 + clickPulse * 0.14);
+            const r = size * config.roundness;
+
+            // Blend cyan -> blue -> pink across waves/clicks
+            let fill;
+            if (energy < 0.55) {
+              fill = lerpColor(c3, c1, energy / 0.55);
+            } else {
+              fill = lerpColor(c1, c2, (energy - 0.55) / 0.45);
+            }
+
+            ctx.globalAlpha = 0.22 + energy * 0.78;
+            ctx.fillStyle = fill;
+            roundRect(lx - size / 2, ly - size / 2, size, size, r);
+            ctx.fill();
+
+            // Subtle crisp highlight border
+            ctx.globalAlpha = 0.18 + energy * 0.45;
+            ctx.strokeStyle = press > 0.2 ? '#ffffff' : 'rgba(255,255,255,0.28)';
+            ctx.lineWidth = press > 0.2 ? 1.2 : 0.7;
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      requestAnimationFrame(draw);
+    })();
+  </script>
+
+  <!-- BRIEFREADY CORE APPLICATION SCRIPT (Unchanged Logic) -->
   <script>
     // =========================================================================
     // 1. STRICT XSS SANITIZATION
@@ -601,7 +775,7 @@ Budget: ₹25,000 fixed.`
 
     // Scope Readiness Ring Updater
     function updateScoreRing(percent) {
-      const circumference = 2 * Math.PI * 18; // ~113.097
+      const circumference = 2 * Math.PI * 18;
       const clamped = Math.max(0, Math.min(100, Math.round(percent)));
       const offset = circumference - (clamped / 100) * circumference;
       scoreRingCircle.style.strokeDashoffset = offset;
@@ -685,7 +859,6 @@ Budget: ₹25,000 fixed.`
         }
       });
 
-      // Resolve overlapping spans
       highlights.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
       const nonOverlapping = [];
       let lastEnd = -1;
@@ -700,7 +873,6 @@ Budget: ₹25,000 fixed.`
       const missingCount = pillars.filter(p => p.status === 'missing').length;
       const unclearCount = unclearItems.length;
 
-      // Readiness Score: base on 5 confirmed pillars (20% each) minus vagueness penalty (6% each, max 30%)
       const rawScore = (confirmedCount / pillars.length) * 100 - Math.min(30, unclearCount * 6);
       const score = Math.max(5, Math.min(100, Math.round(rawScore)));
 
@@ -723,7 +895,6 @@ Budget: ₹25,000 fixed.`
       showToast(`Audit complete — ${score}% Scope Readiness`);
     }
 
-    // Build Line-Numbered Highlighted Evidence View
     function renderEvidenceView() {
       const { rawText, highlights } = currentAnalysis;
       let html = '';
@@ -747,7 +918,6 @@ Budget: ₹25,000 fixed.`
       `).join('');
     }
 
-    // Jump & Pulse exact evidence quote in Left Pane
     function jumpToEvidence(evId) {
       setLeftPaneMode('evidence');
       const el = document.getElementById(evId);
@@ -761,7 +931,6 @@ Budget: ₹25,000 fixed.`
       }
     }
 
-    // Left Pane Mode Switcher
     function setLeftPaneMode(mode) {
       if (mode === 'evidence' && currentAnalysis) {
         editModeWrap.classList.add('hidden');
@@ -776,7 +945,6 @@ Budget: ₹25,000 fixed.`
       }
     }
 
-    // Render Expandable Cards in Tab 1
     function renderAuditCards() {
       if (!currentAnalysis) return;
       const items = [];
@@ -839,7 +1007,7 @@ Budget: ₹25,000 fixed.`
 
         const isOpen = idx < 4 ? 'card-open' : '';
         return `
-          <div class="audit-card rounded-xl bg-elevated/60 border ${borderTone} transition overflow-hidden ${isOpen}">
+          <div class="audit-card rounded-xl bg-elevated/70 border ${borderTone} transition overflow-hidden ${isOpen}">
             <button type="button" class="card-toggle w-full px-4 py-3 flex items-center justify-between gap-3 text-left">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -872,7 +1040,6 @@ Budget: ₹25,000 fixed.`
       });
     }
 
-    // Render Tab 2: Editable Brief
     function renderEditableBrief() {
       const { pillars, unclearItems, score } = currentAnalysis;
       const summaryRows = pillars.map(p => {
@@ -914,7 +1081,6 @@ Budget: ₹25,000 fixed.`
       `;
     }
 
-    // Export Tab 2 as Markdown
     function exportBriefMarkdown() {
       if (!currentAnalysis) return;
       const { pillars, unclearItems, score } = currentAnalysis;
@@ -943,7 +1109,6 @@ Budget: ₹25,000 fixed.`
       showToast('Exported BriefReady_Project_Brief.md');
     }
 
-    // Render Tab 3: Follow-Up Composer
     function renderFollowUpComposer() {
       if (!currentAnalysis) return;
       const { pillars, unclearItems } = currentAnalysis;
@@ -963,7 +1128,6 @@ Budget: ₹25,000 fixed.`
       }
     }
 
-    // Tab switching
     function switchTab(tabName) {
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const active = btn.getAttribute('data-tab') === tabName;
@@ -975,14 +1139,12 @@ Budget: ₹25,000 fixed.`
       if (currentAnalysis) document.getElementById(`panel-${tabName}`).classList.remove('hidden');
     }
 
-    // Global helper for empty state buttons
     window.loadSample = function(key) {
       sourceInput.value = SAMPLES[key] || '';
       updateLineNumbers();
       analyzeText(sourceInput.value);
     };
 
-    // Event Wiring
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab'))));
     document.querySelectorAll('.filter-pill').forEach(pill => {
       pill.addEventListener('click', () => {
@@ -1036,7 +1198,6 @@ Budget: ₹25,000 fixed.`
       renderFollowUpComposer();
     });
 
-    // Init
     updateLineNumbers();
   </script>
 </body>
